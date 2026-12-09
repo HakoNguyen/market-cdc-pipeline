@@ -22,6 +22,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: always
 
   kafka:
     image: apache/kafka:3.7.0
@@ -51,6 +52,7 @@ services:
       timeout: 10s
       retries: 10
       start_period: 20s
+    restart: always
 
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
@@ -66,6 +68,7 @@ services:
     depends_on:
       - kafka
       - debezium
+    restart: always
 
   debezium:
     image: debezium/connect:2.5.0.Final
@@ -100,6 +103,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+    restart: always
 
   starrocks:
     image: starrocks/allin1-ubuntu:4.1.4
@@ -117,6 +121,7 @@ services:
       timeout: 5s
       retries: 30
       start_period: 60s
+    restart: always
 
   airflow-postgres:
     image: postgres:16.15-alpine
@@ -176,7 +181,7 @@ services:
         condition: service_healthy
       starrocks:
         condition: service_healthy
-    command: bash -c "airflow db migrate && airflow users create --username $${AIRFLOW_ADMIN_USER} --password $${AIRFLOW_ADMIN_PASSWORD} --firstname Admin --lastname User --role Admin --email admin@example.com && { airflow webserver & exec airflow scheduler; }"
+    command: bash -c "airflow db migrate && airflow users create --username $${AIRFLOW_ADMIN_USER} --password $${AIRFLOW_ADMIN_PASSWORD} --firstname Admin --lastname User --role Admin --email admin@example.com && rm -f /opt/airflow/airflow-webserver*.pid && { airflow webserver & exec airflow scheduler; }"
 
 volumes:
   pg_data:
