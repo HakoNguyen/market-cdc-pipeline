@@ -45,26 +45,7 @@ Vì vậy pipeline giữ **giá thô và sự kiện làm nguồn sự thật b�
 
 ## Kiến trúc
 
-```mermaid
-flowchart LR
-    src["VNDirect finfo API"]
-    ing["Python ingestion<br/>Pydantic contracts"]
-    arc[("data/raw/<br/>lưu JSON gốc")]
-    pg[("PostgreSQL 16<br/>nguồn sự thật")]
-    dbz["Debezium 2.5<br/>pgoutput"]
-    kafka["Kafka 3.7 (KRaft)<br/>market.public.*"]
-    sr[("StarRocks 4.1<br/>market_db.raw_*")]
-    dbt["dbt<br/>staging → marts"]
-    marts[("StarRocks<br/>analytics.*")]
-    af{{"Airflow 2.8"}}
-
-    src --> ing --> pg
-    ing --> arc
-    pg -->|"logical replication (WAL)"| dbz --> kafka
-    kafka -->|"Routine Load"| sr --> dbt --> marts
-    af -.->|ingest| ing
-    af -.->|"dbt build"| dbt
-```
+![Kiến trúc: VNDirect API → Python ingestion → PostgreSQL → Debezium → Kafka → StarRocks ⇄ dbt, điều phối bởi Airflow](assets/architecture.png)
 
 | Tầng | Công nghệ | Vai trò |
 |---|---|---|
