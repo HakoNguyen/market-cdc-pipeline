@@ -1,5 +1,7 @@
 # Market CDC Pipeline
 
+[![CI](https://github.com/HakoNguyen/market-cdc-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/HakoNguyen/market-cdc-pipeline/actions/workflows/ci.yml) [![dbt docs](https://img.shields.io/badge/dbt%20docs-lineage-FF694B?logo=dbt&logoColor=white)](https://hakonguyen.github.io/market-cdc-pipeline/)
+
 **English** · [Tiếng Việt](README.vi.md)
 
 Change-data-capture pipeline for Vietnamese equities (VN30). Raw daily prices and corporate actions live in PostgreSQL; Debezium streams every change through Kafka into StarRocks; dbt turns them into **corporate-action-adjusted** prices and indicators; Airflow orchestrates the daily run.
@@ -186,6 +188,8 @@ ORDER BY trade_date;
 ```
 
 ## Data model
+
+Browse every model, test and the full lineage graph on the **[dbt docs site](https://hakonguyen.github.io/market-cdc-pipeline/)** (rebuilt by [`docs.yml`](.github/workflows/docs.yml) on each push to `main`).
 
 | Schema | Model | Materialization | Content |
 |---|---|---|---|

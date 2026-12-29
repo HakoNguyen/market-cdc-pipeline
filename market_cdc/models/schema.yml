@@ -2,6 +2,9 @@ version: 2
 
 models: 
   - name: stg_daily_bar
+    description: >
+      Raw (unadjusted) daily OHLCV bars from Postgres via Debezium + Routine Load, cast to
+      decimals. Keeps the exchange's reference, ceiling and floor prices and the CDC metadata.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -25,12 +28,21 @@ models:
           - not_null
 
   - name: int_adjustment_factor
+    description: >
+      One adjustment factor per (symbol, ex_date). All events of a stock on the same ex-date are
+      combined in one formula, the way the exchange computes the reference price:
+      P_ref = (P_prev - D + r_rights * S) / (1 + r_stock + r_rights); factor = P_ref / P_prev.
+      Only events whose ex-date has passed are applied.
     tests:
       - unique_combination_of_columns:
           arguments:
             combination_of_columns: [symbol, ex_date]
 
   - name: dim_instrument
+    description: >
+      Instruments as SCD type 2 (from snapshot snap_instrument): a new row each time name, exchange,
+      sector or listing status changes. Current row: is_current. Point-in-time lookup:
+      valid_from <= t and (valid_to is null or t < valid_to).
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -45,6 +57,9 @@ models:
 
 
   - name: dim_date
+    description: >
+      Calendar spine over the date range of the data. Trading day = at least one session in
+      stg_daily_bar; weekdays without a session are exchange holidays (Tet, 30/4-1/5, 2/9...).
     columns:
       - name: date_day
         tests: 
@@ -52,6 +67,9 @@ models:
            - unique
   
   - name: fct_daily_bars
+    description: >
+      Main fact table: one row per symbol and session with raw OHLCV, corporate-action-adjusted
+      close, SMA 20/50, 20-session volume SMA and daily return computed on adjusted prices.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -72,7 +90,17 @@ models:
                 to: ref('dim_date')
                 field: date_day
   
+      - name: close
+        description: Raw close in VND as published by the exchange (not adjusted).
+      - name: adj_close
+        description: Close adjusted for corporate actions, in today's share terms.
+      - name: daily_return_pct
+        description: Daily return in percent on adjusted close; ex-dates do not show fake drops.
+
   - name: fct_corporate_actions
+    description: >
+      Corporate action events: cash dividends, stock dividends, bonus shares and rights issues.
+      Source of truth is Postgres; corrections and cancellations arrive through CDC.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -89,3 +117,19 @@ models:
           - accepted_values:
               arguments:
                 values: ['cash_dividend', 'stock_dividend', 'bonus_share', 'rights_issue']
+
+  - name: stg_corporate_action
+    description: Corporate action events as captured by CDC (one row per symbol, ex_date, action_type).
+
+  - name: stg_instrument
+    description: Instrument reference data as captured by CDC; missing exchange defaults to HOSE.
+
+  - name: int_adjusted_bars
+    description: >
+      Daily bars with the cumulative adjustment factor (product of the factors of all later ex-dates)
+      and adjusted OHLC = raw price * cum_adjustment_factor, in today's share terms.
+
+  - name: int_daily_bar_indicators
+    description: >
+      Technical indicators on adjusted close: SMA 20/50 and volume SMA 20 (null until enough sessions)
+      and daily return in percent.

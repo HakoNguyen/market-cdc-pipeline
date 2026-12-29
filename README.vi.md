@@ -1,5 +1,7 @@
 # Market CDC Pipeline
 
+[![CI](https://github.com/HakoNguyen/market-cdc-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/HakoNguyen/market-cdc-pipeline/actions/workflows/ci.yml) [![dbt docs](https://img.shields.io/badge/dbt%20docs-lineage-FF694B?logo=dbt&logoColor=white)](https://hakonguyen.github.io/market-cdc-pipeline/)
+
 [English](README.md) · **Tiếng Việt**
 
 Pipeline change data capture (CDC) cho cổ phiếu Việt Nam (rổ VN30). Giá ngày thô và sự kiện quyền nằm ở PostgreSQL; Debezium đẩy mọi thay đổi qua Kafka vào StarRocks; dbt tính ra giá **đã điều chỉnh theo sự kiện quyền** cùng các chỉ báo; Airflow điều phối lịch chạy hằng ngày.
@@ -186,6 +188,8 @@ ORDER BY trade_date;
 ```
 
 ## Mô hình dữ liệu
+
+Xem toàn bộ model, test và lineage graph trên **[trang dbt docs](https://hakonguyen.github.io/market-cdc-pipeline/)** (được [`docs.yml`](.github/workflows/docs.yml) build lại mỗi lần push lên `main`).
 
 | Schema | Model | Materialization | Nội dung |
 |---|---|---|---|
