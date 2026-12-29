@@ -45,26 +45,7 @@ Measured on a laptop over 12 runs: **2–10 s** from Postgres commit to StarRock
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    src["VNDirect finfo API"]
-    ing["Python ingestion<br/>Pydantic contracts"]
-    arc[("data/raw/<br/>JSON archive")]
-    pg[("PostgreSQL 16<br/>source of truth")]
-    dbz["Debezium 2.5<br/>pgoutput"]
-    kafka["Kafka 3.7 (KRaft)<br/>market.public.*"]
-    sr[("StarRocks 4.1<br/>market_db.raw_*")]
-    dbt["dbt<br/>staging → marts"]
-    marts[("StarRocks<br/>analytics.*")]
-    af{{"Airflow 2.8"}}
-
-    src --> ing --> pg
-    ing --> arc
-    pg -->|"logical replication (WAL)"| dbz --> kafka
-    kafka -->|"Routine Load"| sr --> dbt --> marts
-    af -.->|ingest| ing
-    af -.->|"dbt build"| dbt
-```
+![Architecture: VNDirect API → Python ingestion → PostgreSQL → Debezium → Kafka → StarRocks ⇄ dbt, orchestrated by Airflow](assets/architecture.png)
 
 | Layer | Tech | What it does |
 |---|---|---|
